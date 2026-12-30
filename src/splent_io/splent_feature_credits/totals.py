@@ -50,7 +50,7 @@ class Source:
 def sources() -> list[tuple[str, str]]:
     """Every kind that gives credits here, with what it is called."""
     kinds = [(k.key, str(k.offers[OFFER].get("label") or k.label)) for k in _kinds()]
-    return [*kinds, (GRANTS, _("Extra credits"))]
+    return [*sorted(kinds, key=lambda k: k[1].casefold()), (GRANTS, _("Extra credits"))]
 
 
 def _kinds() -> list:

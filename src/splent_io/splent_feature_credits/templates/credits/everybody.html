@@ -15,8 +15,8 @@
             {% for user, theirs, total in rows %}
             <tr>
                 <td data-label="{{ _('Name') }}"><a class="text-reset" href="{{ url_for('credits.person', user_id=user.id) }}">{{ names[user.id] }}</a></td>
-                {% for key, label in sources %}<td class="text-end" data-label="{{ label }}">{{ theirs[key].total | float | round(2) }}</td>{% endfor %}
-                <td class="text-end fw-semibold" data-label="{{ _('Total') }}">{{ total | float | round(2) }}</td>
+                {% for key, label in sources %}<td class="text-end" data-label="{{ label }}">{{ credits_number(theirs[key].total) }}</td>{% endfor %}
+                <td class="text-end fw-semibold" data-label="{{ _('Total') }}">{{ credits_number(total) }}</td>
             </tr>
             {% endfor %}
         </tbody>

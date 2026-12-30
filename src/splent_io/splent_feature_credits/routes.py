@@ -22,7 +22,7 @@ from splent_io.splent_feature_auth.models import User
 
 from splent_io.splent_feature_credits import credits_bp
 from splent_io.splent_feature_credits.access import can_give, can_read_all
-from splent_io.splent_feature_credits.amounts import CreditRefused, shown, unit
+from splent_io.splent_feature_credits.amounts import CreditRefused, number, shown, unit
 from splent_io.splent_feature_credits.forms import ActionForm
 from splent_io.splent_feature_credits.models import CreditGrant
 from splent_io.splent_feature_credits.totals import GRANTS, sources, total_of
@@ -33,6 +33,11 @@ credits = service_proxy("CreditsService")
 @credits_bp.app_template_global()
 def credits_shown(amount) -> str:
     return shown(amount)
+
+
+@credits_bp.app_template_global()
+def credits_number(amount) -> str:
+    return number(amount)
 
 
 @credits_bp.route("/credits", methods=["GET"])

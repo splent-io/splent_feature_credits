@@ -14,9 +14,17 @@ def unit() -> str:
     return localized(current_app.config.get("CREDITS_UNIT"), _("credits"))
 
 
+def number(amount) -> str:
+    """``2,5``."""
+    return format_decimal(amount, "#,##0.##")
+
+
 def shown(amount) -> str:
-    """``2,5 horas``."""
-    return f"{format_decimal(amount, '#,##0.##')} {unit()}"
+    """``2,5 horas``, and ``1 hora``."""
+    one = localized(current_app.config.get("CREDITS_UNIT_ONE"), "")
+    if not one and not current_app.config.get("CREDITS_UNIT"):
+        one = _("credit")
+    return f"{number(amount)} {one if one and amount == 1 else unit()}"
 
 
 def read_amount(text) -> Decimal:

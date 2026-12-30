@@ -1,10 +1,13 @@
 """What things are worth, to whom, and what counts of it."""
 
+from decimal import Decimal
+
 import pytest
 from splent_framework.db import db
 from splent_framework.helpers.test_helpers_auth import login
 from splent_framework.targets import carry_targets, fingerprints, what_is_missing
 from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_credits.amounts import shown
 from splent_io.splent_feature_credits.models import Credit, CreditGrant
 from splent_io.splent_feature_credits.services import CreditsService
 from splent_io.splent_feature_credits.tests.things import CrTask
@@ -78,6 +81,18 @@ def test_whoever_edits_says_how_much(test_client, ids):
         db.session.commit()
     assert "no longer be changed" in say("9").get_data(as_text=True)
     assert _total(test_client, ids) == 3
+
+
+def test_how_an_amount_is_said(test_client, product):
+    app = test_client.application
+    with app.test_request_context():
+        product.setitem(app.config, "CREDITS_UNIT_ONE", "hour")
+        said = [shown(Decimal(n)) for n in ("1.00", "2.50", "0")]
+        assert said == ["1 hour", "2.5 hours", "0 hours"]
+        product.setitem(app.config, "CREDITS_UNIT_ONE", "")
+        assert shown(1) == "1 hours"
+        product.setitem(app.config, "CREDITS_UNIT", "")
+        assert shown(1) == "1 credit" and shown(2) == "2 credits"
 
 
 def test_a_new_version_is_worth_the_same(test_client, ids):

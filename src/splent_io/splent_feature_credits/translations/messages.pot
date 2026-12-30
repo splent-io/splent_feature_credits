@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 21:15+0000\n"
+"POT-Creation-Date: 2026-12-30 21:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -43,13 +43,17 @@ msgstr ""
 msgid "credits"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/amounts.py:27
-#: src/splent_io/splent_feature_credits/amounts.py:30
-#: src/splent_io/splent_feature_credits/amounts.py:34
+#: src/splent_io/splent_feature_credits/amounts.py:26
+msgid "credit"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/amounts.py:35
+#: src/splent_io/splent_feature_credits/amounts.py:38
+#: src/splent_io/splent_feature_credits/amounts.py:42
 msgid "Write how much, as 2.5."
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/amounts.py:32
+#: src/splent_io/splent_feature_credits/amounts.py:40
 #, python-format
 msgid "It goes from 0 to %(most)s."
 msgstr ""
@@ -62,31 +66,31 @@ msgstr ""
 msgid "Say how much it is worth."
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/routes.py:88
+#: src/splent_io/splent_feature_credits/routes.py:93
 #: src/splent_io/splent_feature_credits/templates/credits/everybody.html:13
 #: src/splent_io/splent_feature_credits/templates/credits/everybody.html:17
 msgid "Name"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/routes.py:88
+#: src/splent_io/splent_feature_credits/routes.py:93
 msgid "Address"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/routes.py:88
+#: src/splent_io/splent_feature_credits/routes.py:93
 #: src/splent_io/splent_feature_credits/templates/credits/everybody.html:13
 #: src/splent_io/splent_feature_credits/templates/credits/everybody.html:19
 msgid "Total"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/routes.py:123
+#: src/splent_io/splent_feature_credits/routes.py:128
 msgid "Saved."
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/routes.py:141
+#: src/splent_io/splent_feature_credits/routes.py:146
 msgid "Given."
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/routes.py:181
+#: src/splent_io/splent_feature_credits/routes.py:186
 msgid "Taken back."
 msgstr ""
 

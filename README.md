@@ -15,6 +15,7 @@ register_target("submission_version", ..., offers={
 | Setting | What it is |
 | --- | --- |
 | `CREDITS_UNIT` | What they are, as `es:horas\|en:hours` |
+| `CREDITS_UNIT_ONE` | What a single one is, as `es:hora\|en:hour` |
 | `CREDITS_MAX` | Most credits one thing may be worth |
 | `CREDITS_LIMITS` | Most credits somebody earns of each kind, as `{ submission_version = 40 }` |
 | `CREDITS_REQUIRED` | The kinds that cannot be sent without them |
