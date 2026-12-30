@@ -1,0 +1,31 @@
+{% extends shell('app') %}
+
+{% block title %}{{ _('Extra credits') }}{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-2">{{ _('Extra credits') }}</h1>
+<p class="text-muted mb-4">{{ deadline_text('credits.give') }}</p>
+{{ flashes() }}
+{% if open %}
+<form method="post" class="mb-5" style="max-width: 40rem">
+    {{ form.csrf_token }}
+    <div class="mb-3"><label class="form-label" for="grant-reason">{{ _('What they are for') }}</label><input class="form-control" id="grant-reason" name="reason" value="{{ values.reason }}" required maxlength="255"></div>
+    <div class="mb-3"><label class="form-label" for="grant-amount">{{ unit | capitalize }}</label><input class="form-control" style="max-width: 9rem" id="grant-amount" name="amount" inputmode="decimal" value="{{ values.amount }}" required></div>
+    <div class="mb-3"><label class="form-label" for="grant-people">{{ _('Who they are for') }}</label><textarea class="form-control" id="grant-people" name="people" rows="4" required aria-describedby="grant-people-help">{{ values.people }}</textarea><div class="form-text" id="grant-people-help">{{ _('The address of their account, one per line.') }}</div></div>
+    <button class="btn btn-primary" type="submit">{{ _('Give') }}</button>
+</form>
+{% endif %}
+{% if grants %}
+<ul class="list-group">
+    {% for grant in grants %}
+    <li class="list-group-item d-flex flex-wrap align-items-center gap-3 py-3">
+        <div class="flex-grow-1" style="min-width: 0">
+            <div class="fw-semibold text-break">{{ grant.reason }} · {{ credits_shown(grant.amount) }}</div>
+            <div class="text-muted small text-break">{% for p in grant.people %}{{ names[p.user_id] }}{{ ', ' if not loop.last }}{% endfor %} · {{ grant.given_at | time_tag }}</div>
+        </div>
+        {% if open %}{{ delete_button(url_for('credits.take_back', id=grant.id), grant.reason) }}{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends shell('app') %}
+
+{% set heading = _('My credits') if mine else person_name(user) %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-4">{{ heading }}</h1>
+{{ flashes() }}
+<p class="display-6 mb-5">{{ credits_shown(total) }}</p>
+{% for source in sources %}
+<div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+    <h2 class="h5 mb-0">{{ source.label }}</h2>
+    <span class="fw-semibold">{{ credits_shown(source.total) }}</span>
+</div>
+{% if source.total < source.earned %}<p class="text-muted">{{ _('There are %(earned)s, and %(limit)s count at most.', earned=credits_shown(source.earned), limit=credits_shown(source.limit)) }}</p>{% endif %}
+<ul class="list-group mb-5">
+    {% for about, amount, counts in source.entries %}
+    {% set target = targets.get((source.key, about)) if source.key != 'grants' else none %}
+    <li class="list-group-item d-flex justify-content-between gap-3 py-3">
+        <span class="text-break">{{ target.title if target else about.reason }}{% if not counts %} <span class="text-muted small">{{ _('Counted once') }}</span>{% endif %}</span>
+        <span class="text-nowrap{{ '' if counts else ' text-muted text-decoration-line-through' }}">{{ credits_shown(amount) }}</span>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty-state"><p class="empty-state__title">{{ _('There is nothing yet.') }}</p></div>
+{% endfor %}
+{% endblock %}

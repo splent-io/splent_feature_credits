@@ -1,0 +1,130 @@
+"""What things are worth, to whom, and what counts of it."""
+
+import pytest
+from splent_framework.db import db
+from splent_framework.helpers.test_helpers_auth import login
+from splent_framework.targets import carry_targets, fingerprints, what_is_missing
+from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_credits.models import Credit, CreditGrant
+from splent_io.splent_feature_credits.services import CreditsService
+from splent_io.splent_feature_credits.tests.things import CrTask
+from splent_io.splent_feature_credits.totals import total_of
+
+
+def _as(client, name):
+    client.get("/logout")
+    login(client, f"{name}@us.es", "test1234")
+
+
+def _tasks(client, ids, *worth, owner="ana"):
+    """Done tasks of somebody, each worth ``amount`` or ``(amount, once)``."""
+    with client.application.app_context():
+        for amount in worth:
+            amount, once = amount if isinstance(amount, tuple) else (amount, None)
+            task = CrTask(title=f"Worth {amount}", owner_id=ids[owner], done=True)
+            db.session.add(task)
+            db.session.flush()
+            db.session.add(Credit(amount=amount, once=once).point_at(task))
+        db.session.commit()
+
+
+def _total(client, ids, name="ana"):
+    with client.application.app_context():
+        return float(total_of(CreditsService().of(db.session.get(User, ids[name]))))
+
+
+@pytest.mark.parametrize(
+    "worth, total",
+    [
+        ([2.5, 3], 5.5),
+        ([8, 7], 10),
+        ([(3, "talks"), (2, "talks"), 1], 4),
+        ([(3, "a"), (3, "a")], 3),
+        ([], 0),
+    ],
+)
+def test_what_counts(test_client, ids, worth, total):
+    _tasks(test_client, ids, *worth)
+    assert _total(test_client, ids) == total
+
+
+def test_whoever_edits_says_how_much(test_client, ids):
+    app = test_client.application
+    with app.app_context():
+        task = CrTask(title="T", owner_id=ids["ana"])
+        db.session.add(task)
+        db.session.commit()
+        assert what_is_missing(task) == ["Say how much it is worth."]
+
+    def say(amount, **more):
+        data = {"amount": amount, **more}
+        path = "/credits/of/test_work/1"
+        return test_client.post(path, data=data, follow_redirects=True)
+
+    _as(test_client, "bea")
+    assert say("3").status_code == 404
+    _as(test_client, "ana")
+    for wrong in ("", "x", "-1", "101", "1.234", "NaN", "Infinity", "1e400"):
+        say(wrong)
+    with app.app_context():
+        assert Credit.query.count() == 0
+    say("2,5", once=" Talks ")
+    say("3")
+    assert _total(test_client, ids) == 0
+    with app.app_context():
+        credit, task = Credit.query.one(), db.session.get(CrTask, 1)
+        assert float(credit.amount) == 3 and what_is_missing(task) == []
+        task.done = True
+        db.session.commit()
+    assert "no longer be changed" in say("9").get_data(as_text=True)
+    assert _total(test_client, ids) == 3
+
+
+def test_a_new_version_is_worth_the_same(test_client, ids):
+    _tasks(test_client, ids, 2.5)
+    with test_client.application.app_context():
+        old, new = db.session.get(CrTask, 1), CrTask(title="v2")
+        db.session.add(new)
+        db.session.flush()
+        carry_targets(old, new)
+        db.session.commit()
+        assert fingerprints(new) == fingerprints(old) == ["credit:2.50"]
+
+
+def test_credits_given(test_client, ids):
+    def give(**data):
+        given = {"reason": "Extra", "amount": "2", "people": "ana@us.es", **data}
+        answer = test_client.post("/credits/given", data=given, follow_redirects=True)
+        return answer.status_code, answer.get_data(as_text=True)
+
+    _as(test_client, "ana")
+    assert give()[0] == 403
+    _as(test_client, "sec")
+    assert "no@us.es: no account" in give(people="ana@us.es no@us.es")[1]
+    assert "to themselves" in give(people="sec@us.es")[1]
+    assert give(reason=" ")[0] == give(amount="x")[0] == give(people="")[0] == 400
+    assert give(people="ana@us.es, BEA@us.es ana@us.es")[0] == 200
+    assert _total(test_client, ids) == _total(test_client, ids, "bea") == 2
+    _as(test_client, "teo")
+    assert test_client.post("/credits/given/1/delete").status_code == 403
+    _as(test_client, "sec")
+    test_client.post("/credits/given/1/delete")
+    with test_client.application.app_context():
+        assert CreditGrant.query.count() == 0
+    assert _total(test_client, ids) == 0
+
+
+def test_everybody_and_the_sheet(test_client, ids):
+    _tasks(test_client, ids, 8, 7)
+    _as(test_client, "ana")
+    page = test_client.get("/credits").get_data(as_text=True)
+    assert "10 hours" in page and "15 hours" in page and "Worth 7" in page
+    assert test_client.get("/credits/all").status_code == 403
+    assert test_client.get(f"/credits/{ids['bea']}").status_code == 403
+    _as(test_client, "teo")
+    page = test_client.get("/credits/all").get_data(as_text=True)
+    assert "ana@us.es" in page and "bea@us.es" in page and "root@us.es" not in page
+    assert test_client.get(f"/credits/{ids['ana']}").status_code == 200
+    lines = test_client.get("/credits/all?format=csv").get_data(as_text=True)
+    assert lines.startswith("\ufeffName;Address;Tasks;Extra credits;Total")
+    assert "ana@us.es;ana@us.es;10;0;10" in lines

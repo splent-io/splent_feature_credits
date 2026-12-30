@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=80.3.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splent_feature_credits"
+version = "0.0.0"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER"]
+
+dependencies = [
+    "splent_framework>=1.50.0",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["*.tests", "*.tests.*"]
+
+[tool.setuptools.package-data]
+"splent_io.splent_feature_credits" = [
+    "assets/vendor/**/LICENSE*",
+    "assets/vendor/**/*.LICENSE*",
+    "assets/vendor/**/NOTICE*",
+    "assets/vendor/**/notices.txt",
+    "assets/vendor/**/license.md",
+    "assets/js/**/LICENSE*",
+    "assets/js/**/*.LICENSE*",
+    "assets/js/**/NOTICE*",
+    "assets/js/**/notices.txt",
+    "assets/js/**/license.md",
+]
+
+[tool.splent]
+cli_version = "1.98.0"
+
+[tool.splent.contract]
+description = "What things are worth to whom, in hours or points, with limits and grants"
+archetype = "full"
+
+[tool.splent.contract.provides]
+routes     = ["/credits", "/credits/<int:user_id>", "/credits/all", "/credits/given", "/credits/given/<int:id>/delete", "/credits/of/<key>/<int:item_id>"]
+blueprints = ["credits_bp"]
+models     = ["Credit", "CreditGrant", "CreditGrantPerson"]
+commands   = []
+hooks      = ["target.page"]
+services   = ["CreditsService"]
+signals    = []
+translations = []
+docker     = []
+
+[tool.splent.contract.requires]
+features = ["auth"]
+env_vars = ["CREDITS_GIVERS", "CREDITS_LIMITS", "CREDITS_MAX", "CREDITS_READERS", "CREDITS_REQUIRED", "CREDITS_UNIT"]
+signals  = []
+
+[tool.splent.contract.extensible]
+services  = ["CreditsService"]
+templates = ["credits/everybody.html", "credits/grants.html", "credits/sheet.html"]
+models    = ["Credit", "CreditGrant", "CreditGrantPerson"]
+hooks     = ["target.page"]
+routes    = true
+
+[tool.splent.config]
+CREDITS_UNIT = ""
+CREDITS_MAX = 100.0
+CREDITS_LIMITS = {}
+CREDITS_REQUIRED = []
+CREDITS_READERS = []
+CREDITS_GIVERS = []
+
+[tool.splent.config_schema]
+CREDITS_UNIT = { type = "text", bind = "derivation", help = "What they are, in plural, as es:horas|en:hours. Empty says credits." }
+CREDITS_MAX = { type = "float", min = 0, bind = "derivation", help = "Most credits one thing may be worth." }
+CREDITS_LIMITS = { type = "map", items = "float", bind = "derivation", help = "Most credits somebody earns of each kind, as { submission_version = 40 }. The ones given are grants." }
+CREDITS_REQUIRED = { type = "list", pattern = "[a-z][a-z0-9_]*", bind = "derivation", help = "The kinds of thing that cannot be sent without saying what they are worth." }
+CREDITS_READERS = { type = "list", pattern = "[a-z][a-z0-9_]*", bind = "derivation", help = "The roles that see everybody's, over whatever they have them. The administrators do." }
+CREDITS_GIVERS = { type = "list", pattern = "[a-z][a-z0-9_]*", bind = "derivation", help = "The roles that give extra credits. The administrators do." }

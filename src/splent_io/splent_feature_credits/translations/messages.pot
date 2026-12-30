@@ -1,0 +1,171 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-30 21:15+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/splent_io/splent_feature_credits/__init__.py:27
+msgid "Giving extra credits"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/__init__.py:32
+#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:3
+msgid "My credits"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/__init__.py:39
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:3
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:7
+msgid "Everybody's credits"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/__init__.py:46
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:3
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:6
+#: src/splent_io/splent_feature_credits/totals.py:53
+msgid "Extra credits"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/amounts.py:14
+msgid "credits"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/amounts.py:27
+#: src/splent_io/splent_feature_credits/amounts.py:30
+#: src/splent_io/splent_feature_credits/amounts.py:34
+msgid "Write how much, as 2.5."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/amounts.py:32
+#, python-format
+msgid "It goes from 0 to %(most)s."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/claims.py:28
+msgid "It can no longer be changed."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/claims.py:43
+msgid "Say how much it is worth."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/routes.py:88
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:13
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:17
+msgid "Name"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/routes.py:88
+msgid "Address"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/routes.py:88
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:13
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:19
+msgid "Total"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/routes.py:123
+msgid "Saved."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/routes.py:141
+msgid "Given."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/routes.py:181
+msgid "Taken back."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/services.py:51
+#: src/splent_io/splent_feature_credits/services.py:78
+msgid "The time to give them is over."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/services.py:54
+msgid "Say what they are for."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/services.py:56
+msgid "The reason is too long."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/services.py:60
+msgid "Nobody gives credits to themselves."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/services.py:76
+msgid "Only whoever gave them takes them back."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/services.py:88
+msgid "Say who they are for."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/services.py:93
+#, python-format
+msgid "%(emails)s: no account here."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/_panel.html:2
+msgid "What it is worth"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/_panel.html:13
+msgid "Counted once with"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/_panel.html:14
+msgid "A name, the same in all of them"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/_panel.html:17
+msgid "Save"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:8
+msgid "Download"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:12
+msgid "What they are for"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:14
+msgid "Who they are for"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:14
+msgid "The address of their account, one per line."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:15
+msgid "Give"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:15
+#, python-format
+msgid "There are %(earned)s, and %(limit)s count at most."
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:20
+msgid "Counted once"
+msgstr ""
+
+#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:26
+msgid "There is nothing yet."
+msgstr ""
+

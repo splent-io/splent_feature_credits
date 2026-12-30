@@ -1,0 +1,25 @@
+{% extends shell('app') %}
+
+{% block title %}{{ _("Everybody's credits") }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <h1 class="h2 mb-0">{{ _("Everybody's credits") }}</h1>
+    <a class="btn btn-outline-secondary" href="{{ url_for('credits.everybody', format='csv') }}">{{ _('Download') }}</a>
+</div>
+{{ flashes() }}
+<div class="table-responsive">
+    <table class="table align-middle table-cards">
+        <thead><tr><th>{{ _('Name') }}</th>{% for _key, label in sources %}<th class="text-end">{{ label }}</th>{% endfor %}<th class="text-end">{{ _('Total') }}</th></tr></thead>
+        <tbody>
+            {% for user, theirs, total in rows %}
+            <tr>
+                <td data-label="{{ _('Name') }}"><a class="text-reset" href="{{ url_for('credits.person', user_id=user.id) }}">{{ names[user.id] }}</a></td>
+                {% for key, label in sources %}<td class="text-end" data-label="{{ label }}">{{ theirs[key].total | float | round(2) }}</td>{% endfor %}
+                <td class="text-end fw-semibold" data-label="{{ _('Total') }}">{{ total | float | round(2) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

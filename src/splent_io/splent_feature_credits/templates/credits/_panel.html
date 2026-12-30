@@ -1,0 +1,23 @@
+<section class="mb-4" aria-labelledby="credits-title">
+    <h2 class="h5 mb-3" id="credits-title">{{ _('What it is worth') }}</h2>
+    {% if editable %}
+    <form method="post" action="{{ url_for('credits.claim', key=target.key, item_id=target.id) }}">
+        {{ form.csrf_token }}
+        <div class="d-flex flex-wrap align-items-end gap-2">
+            <div>
+                <label class="form-label" for="credits-amount">{{ unit | capitalize }}</label>
+                <input class="form-control" style="max-width: 9rem" inputmode="decimal" id="credits-amount" name="amount" value="{{ credit.amount | float | round(2) if credit else '' }}" required>
+            </div>
+            {% if asks_once %}
+            <div class="flex-grow-1">
+                <label class="form-label" for="credits-once">{{ _('Counted once with') }}</label>
+                <input class="form-control" id="credits-once" name="once" maxlength="64" value="{{ credit.once or '' if credit else '' }}" placeholder="{{ _('A name, the same in all of them') }}">
+            </div>
+            {% endif %}
+            <button class="btn btn-outline-secondary" type="submit">{{ _('Save') }}</button>
+        </div>
+    </form>
+    {% else %}
+    <p class="mb-0">{{ amount }}</p>
+    {% endif %}
+</section>
