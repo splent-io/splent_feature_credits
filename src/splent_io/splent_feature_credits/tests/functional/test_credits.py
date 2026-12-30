@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 import pytest
+from splent_framework.notices import get_notice
 from splent_framework.db import db
 from splent_framework.helpers.test_helpers_auth import login
 from splent_framework.targets import (
@@ -166,3 +167,17 @@ def test_what_its_owner_reckons_until_somebody_says(test_client, ids):
         assert facts_of(db.session.get(CrTask, 1)) == ["3 hours"]
         assert facts_of(db.session.get(CrTask, 2)) == ["4 hours"]
         del CrTask.period_id
+
+
+def test_whoever_gets_them_is_told(test_client, ids, monkeypatch):
+    app, told = test_client.application, []
+    monkeypatch.setitem(
+        app.extensions, "splent_notices", lambda *said: told.append(said)
+    )
+    with app.test_request_context():
+        root, ana = (db.session.get(User, ids[name]) for name in ("root", "ana"))
+        CreditsService().give(root, "The stand", "2.5", ana.email)
+        ((key, whose, data, _once),) = told
+        assert whose == {ana.id}
+        said = get_notice(key).text(data)
+        assert said.startswith("You have 2.5 ") and said.endswith(" more. The stand")

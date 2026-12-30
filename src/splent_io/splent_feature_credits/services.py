@@ -1,6 +1,7 @@
 from flask_babel import gettext as _
 from splent_framework.audit import record_event
 from splent_framework.db import db
+from splent_framework.notices import notify
 from splent_framework.periods import current_period, is_open
 from splent_framework.roles import ADMIN_ROLES
 from splent_io.splent_feature_auth.models import User
@@ -68,6 +69,13 @@ class CreditsService:
         db.session.add(grant)
         db.session.flush()
         self._record("given", grant)
+        notify(
+            "credits.given",
+            [person.id for person in people],
+            by=by,
+            amount=str(amount),
+            reason=reason,
+        )
         db.session.commit()
         return grant
 
