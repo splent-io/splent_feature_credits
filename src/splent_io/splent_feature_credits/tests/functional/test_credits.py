@@ -5,7 +5,13 @@ from decimal import Decimal
 import pytest
 from splent_framework.db import db
 from splent_framework.helpers.test_helpers_auth import login
-from splent_framework.targets import carry_targets, fingerprints, what_is_missing
+from splent_framework.targets import (
+    carry_targets,
+    facts_of,
+    fingerprints,
+    get_target_kind,
+    what_is_missing,
+)
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_credits.amounts import shown
 from splent_io.splent_feature_credits.models import Credit, CreditGrant
@@ -145,3 +151,18 @@ def test_everybody_and_the_sheet(test_client, ids):
     lines = test_client.get("/credits/all?format=csv").get_data(as_text=True)
     assert lines.startswith("\ufeffName;Address;Tasks;Extra credits;Total")
     assert "ana@us.es;ana@us.es;10;0;10" in lines
+
+
+def test_what_its_owner_reckons_until_somebody_says(test_client, ids):
+    terms = get_target_kind("test_work").offers["credits"]
+    terms["worth"] = lambda period_id: {1: Decimal("1.5"), 2: Decimal(4)}
+    _tasks(test_client, ids, 3)
+    with test_client.application.app_context():
+        db.session.add(CrTask(title="Two", owner_id=ids["ana"], done=True))
+        db.session.commit()
+    assert _total(test_client, ids) == 7
+    with test_client.application.test_request_context():
+        CrTask.period_id = None
+        assert facts_of(db.session.get(CrTask, 1)) == ["3 hours"]
+        assert facts_of(db.session.get(CrTask, 2)) == ["4 hours"]
+        del CrTask.period_id

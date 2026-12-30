@@ -4,6 +4,10 @@ A kind of thing says who earns it with the terms of its offer:
 ``{"credits": {"earned": pairs, "label": _l("Submissions")}}``, where
 ``pairs(user_id)`` gives ``(user id, item id)`` for the ones that count, of
 everybody when it is None.
+
+The owner may also reckon what they are worth while nobody says it, with
+``"worth": reckon``, where ``reckon(period_id)`` gives ``{item id: amount}``
+for the things of that period.
 """
 
 from collections import defaultdict
@@ -68,14 +72,17 @@ def totals(period_id: int | None, user_id: int | None = None) -> dict:
         lambda: {key: Source(key, label, _limit(key)) for key, label in sources()}
     )
     for kind in _kinds():
-        amounts = {
+        terms = kind.offers[OFFER]
+        reckoned = terms["worth"](period_id) if "worth" in terms else {}
+        amounts = {item: (amount, None) for item, amount in reckoned.items()}
+        amounts |= {
             item: (amount, once)
             for item, amount, once in db.session.query(
                 Credit.target_id, Credit.amount, Credit.once
             ).filter(Credit.target_type == kind.key, Credit.period_id == period_id)
         }
         earned = defaultdict(list)
-        for user, item in set(kind.offers[OFFER]["earned"](user_id)):
+        for user, item in set(terms["earned"](user_id)):
             if item in amounts:
                 earned[user].append((item, *amounts[item]))
         for user, items in earned.items():

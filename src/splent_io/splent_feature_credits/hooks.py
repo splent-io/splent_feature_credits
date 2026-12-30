@@ -5,8 +5,8 @@ from flask_login import current_user
 from splent_framework.hooks.template_hooks import register_template_hook
 from splent_framework.targets import target_of
 
-from splent_io.splent_feature_credits.amounts import shown, unit
-from splent_io.splent_feature_credits.claims import OFFER, credit_of
+from splent_io.splent_feature_credits.amounts import unit
+from splent_io.splent_feature_credits.claims import OFFER, credit_of, worth_of
 from splent_io.splent_feature_credits.forms import ActionForm
 
 
@@ -16,7 +16,8 @@ def credits_panel(item):
         return ""
     credit = credit_of(item)
     editable = target.allows("edit", current_user)
-    if credit is None and not editable:
+    worth = worth_of(target)
+    if worth is None and not editable:
         return ""
     return render_template(
         "credits/_panel.html",
@@ -25,7 +26,7 @@ def credits_panel(item):
         editable=editable,
         # Only the ones somebody attends or repeats need it.
         asks_once=bool(target.terms(OFFER).get("once")),
-        amount=credit and shown(credit.amount),
+        worth=worth,
         unit=unit(),
         form=ActionForm(),
     )

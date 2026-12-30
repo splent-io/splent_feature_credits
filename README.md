@@ -12,6 +12,8 @@ register_target("submission_version", ..., offers={
 
 `pairs(user_id)` gives `(user id, item id)` for the ones that count, of everybody when it is None. With `"once": True` in the terms, its page also asks for a name, and of the things with the same one somebody earns the largest only.
 
+`"worth": reckon` says what they are worth while nobody does, where `reckon(period_id)` gives `{item id: amount}`.
+
 | Setting | What it is |
 | --- | --- |
 | `CREDITS_UNIT` | What they are, as `es:horas\|en:hours` |

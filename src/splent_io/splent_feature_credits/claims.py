@@ -6,7 +6,7 @@ from splent_framework.periods import current_period
 from splent_framework.targets import changing, target_of
 
 from splent_io.splent_feature_credits.access import setting_list
-from splent_io.splent_feature_credits.amounts import CreditRefused, read_amount
+from splent_io.splent_feature_credits.amounts import CreditRefused, read_amount, shown
 from splent_io.splent_feature_credits.models import Credit
 
 OFFER = "credits"
@@ -14,6 +14,23 @@ OFFER = "credits"
 
 def credit_of(item) -> Credit | None:
     return Credit.query.filter(Credit.about(item)).first()
+
+
+def worth_of(target):
+    """What it is worth: what somebody said, or what its owner reckons."""
+    credit = credit_of(target.item)
+    if credit:
+        return credit.amount
+    reckon = target.terms(OFFER).get("worth")
+    if reckon is None:
+        return None
+    return reckon(target.item.period_id).get(target.id)
+
+
+def credit_fact(item) -> str | None:
+    target = target_of(item)
+    amount = worth_of(target) if target.offers(OFFER) else None
+    return shown(amount) if amount else None
 
 
 def claim(key: str, id: int, user, text, once: str | None = None) -> None:
@@ -37,7 +54,7 @@ def claim(key: str, id: int, user, text, once: str | None = None) -> None:
 
 def missing_amount(item) -> str | None:
     """For whoever sends it, when the product asks for it."""
-    if target_of(item).key not in setting_list("CREDITS_REQUIRED"):
+    target = target_of(item)
+    if target.key not in setting_list("CREDITS_REQUIRED"):
         return None
-    credit = credit_of(item)
-    return None if credit and credit.amount else _("Say how much it is worth.")
+    return None if worth_of(target) else _("Say how much it is worth.")

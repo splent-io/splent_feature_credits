@@ -6,7 +6,7 @@
         <div class="d-flex flex-wrap align-items-end gap-2">
             <div>
                 <label class="{{ 'form-label' if asks_once else 'visually-hidden' }}" for="credits-amount">{{ unit | capitalize }}</label>
-                <input class="form-control" style="max-width: 9rem" inputmode="decimal" id="credits-amount" name="amount" value="{{ credits_number(credit.amount) if credit else '' }}" required>
+                <input class="form-control" style="max-width: 9rem" inputmode="decimal" id="credits-amount" name="amount" value="{{ credits_number(worth) if worth is not none else '' }}" required>
             </div>
             {% if asks_once %}
             <div class="flex-grow-1">
@@ -18,6 +18,6 @@
         </div>
     </form>
     {% else %}
-    <p class="mb-0">{{ amount }}</p>
+    <p class="mb-0">{{ credits_shown(worth) }}</p>
     {% endif %}
 </section>
