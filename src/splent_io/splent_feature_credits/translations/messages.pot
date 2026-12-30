@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 21:22+0000\n"
+"POT-Creation-Date: 2026-12-30 21:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,7 +34,7 @@ msgstr ""
 
 #: src/splent_io/splent_feature_credits/__init__.py:46
 #: src/splent_io/splent_feature_credits/templates/credits/grants.html:3
-#: src/splent_io/splent_feature_credits/templates/credits/grants.html:6
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:7
 #: src/splent_io/splent_feature_credits/totals.py:53
 msgid "Extra credits"
 msgstr ""
@@ -67,8 +67,8 @@ msgid "Say how much it is worth."
 msgstr ""
 
 #: src/splent_io/splent_feature_credits/routes.py:93
-#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:13
-#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:17
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:16
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:20
 msgid "Name"
 msgstr ""
 
@@ -77,8 +77,8 @@ msgid "Address"
 msgstr ""
 
 #: src/splent_io/splent_feature_credits/routes.py:93
-#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:13
-#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:19
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:16
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:22
 msgid "Total"
 msgstr ""
 
@@ -140,36 +140,36 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:8
+#: src/splent_io/splent_feature_credits/templates/credits/everybody.html:10
 msgid "Download"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/templates/credits/grants.html:12
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:15
 msgid "What they are for"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/templates/credits/grants.html:14
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:17
 msgid "Who they are for"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/templates/credits/grants.html:14
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:17
 msgid "The address of their account, one per line."
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/templates/credits/grants.html:15
+#: src/splent_io/splent_feature_credits/templates/credits/grants.html:18
 msgid "Give"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:15
+#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:18
 #, python-format
 msgid "There are %(earned)s, and %(limit)s count at most."
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:20
+#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:23
 msgid "Counted once"
 msgstr ""
 
-#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:26
+#: src/splent_io/splent_feature_credits/templates/credits/sheet.html:29
 msgid "There is nothing yet."
 msgstr ""
 

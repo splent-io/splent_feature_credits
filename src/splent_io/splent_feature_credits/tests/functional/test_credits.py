@@ -33,7 +33,9 @@ def _tasks(client, ids, *worth, owner="ana"):
 
 def _total(client, ids, name="ana"):
     with client.application.app_context():
-        return float(total_of(CreditsService().of(db.session.get(User, ids[name]))))
+        return float(
+            total_of(CreditsService().of(db.session.get(User, ids[name]), None))
+        )
 
 
 @pytest.mark.parametrize(

@@ -3,7 +3,10 @@
 {% block title %}{{ _('Extra credits') }}{% endblock %}
 
 {% block content %}
-<h1 class="h2 mb-2">{{ _('Extra credits') }}</h1>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <h1 class="h2 mb-0">{{ _('Extra credits') }}</h1>
+    {{ period_picker() }}
+</div>
 <p class="text-muted mb-4">{{ deadline_text('credits.give') }}</p>
 {{ flashes() }}
 {% if open %}

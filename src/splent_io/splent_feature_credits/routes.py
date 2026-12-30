@@ -14,7 +14,7 @@ from flask_babel import gettext as _
 from flask_login import current_user, login_required
 from splent_framework.db import db
 from splent_framework.people import person_names
-from splent_framework.periods import is_open
+from splent_framework.periods import current_period, is_open, period_shown
 from splent_framework.roles import ADMIN_ROLES
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.targets import resolve_target, resolve_targets
@@ -55,7 +55,7 @@ def person(user_id):
 
 
 def _sheet(user):
-    theirs = credits.of(user)
+    theirs = credits.of(user, period_shown())
     targets = resolve_targets(
         (source.key, entry[0])
         for source in theirs.values()
@@ -77,7 +77,7 @@ def _sheet(user):
 def everybody():
     if not can_read_all(current_user):
         abort(403)
-    rows = credits.everybody()
+    rows = credits.everybody(period_shown())
     names = person_names(user for user, _s, _t in rows)
     if request.args.get("format") == "csv":
         return _csv(rows, names)
@@ -149,7 +149,7 @@ def grants():
             flash(str(refused), "danger")
             status = 400
     everything = current_user.has_role(*ADMIN_ROLES)
-    given = credits.grants(None if everything else current_user)
+    given = credits.grants(period_shown(), None if everything else current_user)
     people = [person.user for grant in given for person in grant.people]
     return (
         render_template(
@@ -157,7 +157,7 @@ def grants():
             values=values,
             grants=given,
             names=person_names(people),
-            open=is_open("credits.give"),
+            open=is_open("credits.give") and period_shown() == current_period(),
             unit=unit(),
             form=ActionForm(),
         ),

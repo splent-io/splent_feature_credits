@@ -5,7 +5,10 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
     <h1 class="h2 mb-0">{{ _("Everybody's credits") }}</h1>
-    <a class="btn btn-outline-secondary" href="{{ url_for('credits.everybody', format='csv') }}">{{ _('Download') }}</a>
+    <div class="d-flex flex-wrap gap-2">
+        {{ period_picker() }}
+        <a class="btn btn-outline-secondary" href="{{ url_for('credits.everybody', format='csv', period=request.args.period) }}">{{ _('Download') }}</a>
+    </div>
 </div>
 {{ flashes() }}
 <div class="table-responsive">
@@ -14,7 +17,7 @@
         <tbody>
             {% for user, theirs, total in rows %}
             <tr>
-                <td data-label="{{ _('Name') }}"><a class="text-reset" href="{{ url_for('credits.person', user_id=user.id) }}">{{ names[user.id] }}</a></td>
+                <td data-label="{{ _('Name') }}"><a class="text-reset" href="{{ url_for('credits.person', user_id=user.id, period=request.args.period) }}">{{ names[user.id] }}</a></td>
                 {% for key, label in sources %}<td class="text-end" data-label="{{ label }}">{{ credits_number(theirs[key].total) }}</td>{% endfor %}
                 <td class="text-end fw-semibold" data-label="{{ _('Total') }}">{{ credits_number(total) }}</td>
             </tr>

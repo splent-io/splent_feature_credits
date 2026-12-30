@@ -17,17 +17,17 @@ class CreditsService:
 
     claim = staticmethod(claims.claim)
 
-    def of(self, user) -> dict:
-        """What somebody has in the current period, by source."""
-        found = totals.totals(current_period(), user.id)
+    def of(self, user, period_id: int | None) -> dict:
+        """What somebody has in a period, by source."""
+        found = totals.totals(period_id, user.id)
         return found.get(user.id) or {
             key: totals.Source(key, label) for key, label in totals.sources()
         }
 
-    def everybody(self) -> list[tuple]:
+    def everybody(self, period_id: int | None) -> list[tuple]:
         """``(account, {source: Source}, total)``, by address. Also whoever
         has nothing, except the administrators and the programs."""
-        found = totals.totals(current_period())
+        found = totals.totals(period_id)
         accounts = User.query.filter(User.active.is_(True)).order_by(User.email)
         nothing = {key: totals.Source(key, label) for key, label in totals.sources()}
         return [
@@ -39,9 +39,9 @@ class CreditsService:
     # -- what is given ------------------------------------------------------------
 
     @staticmethod
-    def grants(user=None) -> list[CreditGrant]:
+    def grants(period_id: int | None, user=None) -> list[CreditGrant]:
         """Those of the period, or the ones somebody gave."""
-        query = CreditGrant.query.filter_by(period_id=current_period())
+        query = CreditGrant.query.filter_by(period_id=period_id)
         if user is not None:
             query = query.filter_by(given_by_id=user.id)
         return query.order_by(CreditGrant.id.desc()).all()
@@ -74,7 +74,7 @@ class CreditsService:
     def take_back(self, grant: CreditGrant, by) -> None:
         if not (by.id == grant.given_by_id or by.has_role(*ADMIN_ROLES)):
             raise CreditRefused(_("Only whoever gave them takes them back."))
-        if grant.period_id != current_period() or not is_open("credits.give"):
+        if not is_open("credits.give", grant):
             raise CreditRefused(_("The time to give them is over."))
         self._record("taken_back", grant)
         db.session.delete(grant)

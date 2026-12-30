@@ -4,7 +4,10 @@
 {% block title %}{{ heading }}{% endblock %}
 
 {% block content %}
-<h1 class="h2 mb-4">{{ heading }}</h1>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <h1 class="h2 mb-0 text-break">{{ heading }}</h1>
+    {{ period_picker() }}
+</div>
 {{ flashes() }}
 <p class="display-6 mb-5">{{ credits_shown(total) }}</p>
 {% for source in sources %}
