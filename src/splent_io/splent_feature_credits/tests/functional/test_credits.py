@@ -1,12 +1,13 @@
 """What things are worth, to whom, and what counts of it."""
 
+import json
 from decimal import Decimal
 
 import pytest
 from flask_login import login_user
-from splent_framework.notices import get_notice
 from splent_framework.db import db
 from splent_framework.helpers.test_helpers_auth import login
+from splent_framework.notices import get_notice
 from splent_framework.roles import register_role_holders
 from splent_framework.targets import (
     carry_targets,
@@ -15,9 +16,11 @@ from splent_framework.targets import (
     get_target_kind,
     what_is_missing,
 )
+
+from splent_io.splent_feature_auth.account_data import export_account
 from splent_io.splent_feature_auth.models import User
-from splent_io.splent_feature_credits.amounts import shown
 from splent_io.splent_feature_credits import kept
+from splent_io.splent_feature_credits.amounts import shown
 from splent_io.splent_feature_credits.hooks import person_credits, place_credits
 from splent_io.splent_feature_credits.models import Credit, CreditGrant
 from splent_io.splent_feature_credits.services import CreditsService
@@ -216,3 +219,17 @@ def test_in_the_page_of_a_person_and_of_a_place(test_client, ids):
         assert "ana@us.es" in place_credits(task) and "2.5" in place_credits(task)
         login_user(ana)
         assert person_credits(ana) == "" == place_credits(task)
+
+
+def _export(client, email):
+    """What the account of ``email`` downloads, once it is JSON."""
+    with client.application.app_context():
+        user = User.query.filter_by(email=email).one()
+        return json.loads(json.dumps(export_account(user)))
+
+
+def test_the_export_has_the_total_and_where_it_is_from(test_client, ids):
+    _tasks(test_client, ids, 2.5, 3)
+    [found] = _export(test_client, "ana@us.es")["credits"]
+    assert float(found["total"]) == 5.5 and found["from"]
+    assert _export(test_client, "bea@us.es")["credits"] == []

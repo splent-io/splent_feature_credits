@@ -15,6 +15,7 @@ from splent_framework.blueprints.base_blueprint import create_blueprint
 from splent_framework.decorators.decorators import register_access_policy
 from splent_framework.nav.menu_registry import register_menu_item
 from splent_framework.notices import register_notice
+from splent_framework.optional import optional_module
 from splent_framework.people import register_merits
 from splent_framework.periods import (
     register_deadline,
@@ -78,6 +79,9 @@ def init_feature(app):
         icon="gift",
         order=65,
     )
+    account_data = optional_module("splent_io.splent_feature_auth.account_data")
+    if account_data is not None:
+        account_data.register_account_exporter("credits", CreditsService().export)
 
 
 def inject_context_vars(app):

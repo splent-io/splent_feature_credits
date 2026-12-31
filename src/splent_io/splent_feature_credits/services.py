@@ -2,10 +2,10 @@ from flask_babel import gettext as _
 from splent_framework.audit import record_event
 from splent_framework.db import db
 from splent_framework.notices import notify
-from splent_framework.periods import current_period, is_open
+from splent_framework.periods import current_period, get_periods, is_open
 from splent_framework.roles import ADMIN_ROLES
-from splent_io.splent_feature_auth.models import User
 
+from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_credits import claims, totals
 from splent_io.splent_feature_credits.amounts import CreditRefused, read_amount
 from splent_io.splent_feature_credits.models import CreditGrant, CreditGrantPerson
@@ -115,3 +115,14 @@ class CreditsService:
             },
             session=db.session(),
         )
+
+    def export(self, user) -> list[dict]:
+        """What somebody has in each period, and from where."""
+        found = []
+        for period_id, name in get_periods() or [(None, "")]:
+            theirs = self.of(user, period_id)
+            total = totals.total_of(theirs)
+            if total:
+                sources = {key: str(s.total) for key, s in theirs.items() if s.total}
+                found.append({"period": name, "total": str(total), "from": sources})
+        return found
