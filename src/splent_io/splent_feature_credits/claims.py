@@ -12,10 +12,13 @@ from splent_io.splent_feature_credits.access import setting_list
 from splent_io.splent_feature_credits.amounts import CreditRefused, read_amount, shown
 from splent_io.splent_feature_credits.limits import keep_limits
 from splent_io.splent_feature_credits.models import OFFER, Credit
+from splent_io.splent_feature_credits.repositories import (
+    CreditRepository,
+)
 
 
 def credit_of(item) -> Credit | None:
-    return Credit.query.filter(Credit.about(item)).first()
+    return CreditRepository().of(item)
 
 
 def worth_of(target):

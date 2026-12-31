@@ -8,7 +8,7 @@ from splent_framework.people import person_names
 from splent_framework.periods import period_shown
 from splent_framework.roles import role_pairs
 from splent_framework.targets import target_of
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_credits.repositories import AccountRepository
 
 from splent_io.splent_feature_credits.access import can_read_all
 from splent_io.splent_feature_credits.amounts import unit
@@ -59,7 +59,7 @@ def place_credits(item):
     ids = {user_id for user_id, _role in role_pairs([item])[0]}
     if not ids:
         return ""
-    accounts, found = User.query.filter(User.id.in_(ids)).all(), totals(period_shown())
+    accounts, found = AccountRepository().some(ids), totals(period_shown())
     names = person_names(accounts)
     return render_template(
         "credits/_place.html",

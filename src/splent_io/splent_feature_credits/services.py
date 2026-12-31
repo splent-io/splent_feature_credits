@@ -4,18 +4,28 @@ from splent_framework.db import db
 from splent_framework.notices import notify
 from splent_framework.periods import current_period, get_periods, is_open
 from splent_framework.roles import ADMIN_ROLES
+from splent_framework.services.BaseService import BaseService
 
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_credits import claims, totals
 from splent_io.splent_feature_credits.amounts import CreditRefused, read_amount
 from splent_io.splent_feature_credits.limits import keep_limits
 from splent_io.splent_feature_credits.models import CreditGrant, CreditGrantPerson
+from splent_io.splent_feature_credits.repositories import (
+    AccountRepository,
+    GrantRepository,
+)
 
 REASON_LENGTH = 255
 
+_grants, _people = GrantRepository(), AccountRepository()
 
-class CreditsService:
+
+class CreditsService(BaseService):
     CreditRefused = CreditRefused
+
+    def __init__(self):
+        super().__init__(_grants)
 
     claim = staticmethod(claims.claim)
 
@@ -26,15 +36,18 @@ class CreditsService:
             key: totals.Source(key, label) for key, label in totals.sources()
         }
 
+    @staticmethod
+    def account(user_id: int) -> User | None:
+        return _people.get_by_id(user_id)
+
     def everybody(self, period_id: int | None) -> list[tuple]:
         """``(account, {source: Source}, total)``, by address. Also whoever
         has nothing, except the administrators and the programs."""
         found = totals.totals(period_id)
-        accounts = User.query.filter(User.active.is_(True)).order_by(User.email)
         nothing = {key: totals.Source(key, label) for key, label in totals.sources()}
         return [
             (user, found.get(user.id, nothing), totals.total_of(found.get(user.id, {})))
-            for user in accounts
+            for user in _people.active()
             if user.id in found or not user.has_role(*ADMIN_ROLES)
         ]
 
@@ -43,10 +56,7 @@ class CreditsService:
     @staticmethod
     def grants(period_id: int | None, user=None) -> list[CreditGrant]:
         """Those of the period, or the ones somebody gave."""
-        query = CreditGrant.query.filter_by(period_id=period_id)
-        if user is not None:
-            query = query.filter_by(given_by_id=user.id)
-        return query.order_by(CreditGrant.id.desc()).all()
+        return _grants.in_period(period_id, user and user.id).all()
 
     def give(self, by, reason: str, amount, emails: str) -> CreditGrant:
         if not is_open("credits.give"):
@@ -96,7 +106,7 @@ class CreditsService:
         wanted = list(dict.fromkeys(wanted))
         if not wanted:
             raise CreditRefused(_("Say who they are for."))
-        found = {u.email.lower(): u for u in User.query.filter(User.email.in_(wanted))}
+        found = {u.email.lower(): u for u in _people.at(wanted)}
         lost = [email for email in wanted if email not in found]
         if lost:
             raise CreditRefused(

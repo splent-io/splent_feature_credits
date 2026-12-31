@@ -16,15 +16,13 @@ from decimal import Decimal
 
 from flask import current_app
 from flask_babel import gettext as _
-from splent_framework.db import db
 from splent_framework.targets import get_target_kinds
 
-from splent_io.splent_feature_credits.models import (
-    OFFER,
-    Credit,
-    CreditGrant,
-    CreditGrantPerson,
-    CreditLimit,
+from splent_io.splent_feature_credits.models import OFFER
+from splent_io.splent_feature_credits.repositories import (
+    CreditRepository,
+    GrantRepository,
+    LimitRepository,
 )
 
 GRANTS = "grants"
@@ -69,7 +67,7 @@ def product_limits() -> dict[str, Decimal]:
 
 def limits_of(period_id: int | None) -> dict[str, Decimal | None]:
     """Those of the period, and of the product for what it does not say."""
-    theirs = CreditLimit.query.filter_by(period_id=period_id)
+    theirs = LimitRepository().of_period(period_id)
     return product_limits() | {row.kind: row.amount for row in theirs}
 
 
@@ -85,9 +83,7 @@ def totals(period_id: int | None, user_id: int | None = None) -> dict:
         amounts = {item: (amount, None) for item, amount in reckoned.items()}
         amounts |= {
             item: (amount, once)
-            for item, amount, once in db.session.query(
-                Credit.target_id, Credit.amount, Credit.once
-            ).filter(Credit.target_type == kind.key, Credit.period_id == period_id)
+            for item, amount, once in CreditRepository().said(kind.key, period_id)
         }
         earned = defaultdict(list)
         for user, item in set(terms["earned"](user_id)):
@@ -95,11 +91,7 @@ def totals(period_id: int | None, user_id: int | None = None) -> dict:
                 earned[user].append((item, *amounts[item]))
         for user, items in earned.items():
             people[user][kind.key].entries = _counted(items)
-    given = db.session.query(CreditGrantPerson.user_id, CreditGrant).join(CreditGrant)
-    given = given.filter(CreditGrant.period_id == period_id)
-    if user_id is not None:
-        given = given.filter(CreditGrantPerson.user_id == user_id)
-    for user, grant in given.order_by(CreditGrant.id):
+    for user, grant in GrantRepository().with_people(period_id, user_id):
         people[user][GRANTS].entries.append((grant, grant.amount, True))
     return dict(people)
 

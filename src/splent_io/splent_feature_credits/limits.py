@@ -16,14 +16,19 @@ from splent_framework.periods import current_period
 
 from splent_io.splent_feature_credits.amounts import CreditRefused, read_amount
 from splent_io.splent_feature_credits.models import CreditLimit
+from splent_io.splent_feature_credits.repositories import (
+    LimitRepository,
+)
 from splent_io.splent_feature_credits.totals import product_limits, sources
 
 MOST = Decimal("99999.99")
 
+_limits = LimitRepository()
+
 
 def write_limits(period_id: int, limits: dict) -> None:
     """``{kind: amount, or None}``. Not committed."""
-    kept = {row.kind: row for row in CreditLimit.query.filter_by(period_id=period_id)}
+    kept = {row.kind: row for row in _limits.of_period(period_id)}
     for kind, amount in limits.items():
         row = kept.get(kind) or CreditLimit(period_id=period_id, kind=kind)
         row.amount = amount
@@ -33,7 +38,7 @@ def write_limits(period_id: int, limits: dict) -> None:
 
 def keep_limits(period_id: int | None) -> None:
     """From now on they are of the period. Not committed."""
-    if period_id is None or CreditLimit.query.filter_by(period_id=period_id).first():
+    if period_id is None or _limits.of_period(period_id):
         return
     # What was pending is not of the savepoint, nor are its mistakes.
     db.session.flush()

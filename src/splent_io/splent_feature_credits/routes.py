@@ -8,21 +8,18 @@ from flask import (
 )
 from flask_babel import gettext as _
 from flask_login import current_user, login_required
-from splent_framework.db import db
 from splent_framework.people import person_names
 from splent_framework.periods import current_period, is_open, period_shown
 from splent_framework.roles import ADMIN_ROLES
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.sheets import send_sheet
 from splent_framework.targets import resolve_target, resolve_targets
-from splent_io.splent_feature_auth.models import User
 
 from splent_io.splent_feature_credits import credits_bp, kept
 from splent_io.splent_feature_credits.access import can_give, can_limit, can_read_all
 from splent_io.splent_feature_credits.amounts import CreditRefused, number, shown, unit
 from splent_io.splent_feature_credits.forms import ActionForm
 from splent_io.splent_feature_credits.limits import save_limits
-from splent_io.splent_feature_credits.models import CreditGrant
 from splent_io.splent_feature_credits.totals import (
     GRANTS,
     limits_of,
@@ -54,7 +51,7 @@ def mine():
 def person(user_id):
     if not can_read_all(current_user):
         abort(403)
-    return _sheet(db.session.get(User, user_id) or abort(404))
+    return _sheet(credits.account(user_id) or abort(404))
 
 
 def _sheet(user):
@@ -186,7 +183,7 @@ def take_back(id):
         abort(403)
     if not ActionForm().validate_on_submit():
         abort(400)
-    grant = db.session.get(CreditGrant, id) or abort(404)
+    grant = credits.get_by_id(id) or abort(404)
     try:
         credits.take_back(grant, current_user)
         flash(_("Taken back."), "success")
