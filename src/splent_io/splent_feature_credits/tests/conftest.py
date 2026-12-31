@@ -1,11 +1,11 @@
-from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
-
 import pytest
 from splent_framework.db import db
+from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 from splent_framework.roles import register_role_holders
 from splent_framework.roles.scoped import _holders, _theirs
 from splent_framework.targets import register_target
 from splent_framework.targets.registry import _kinds
+
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_credits.tests.things import CrTask
 
@@ -24,6 +24,7 @@ def product(test_app, monkeypatch):
         "BABEL_DEFAULT_LOCALE": "en",
         "CREDITS_UNIT": "hours",
         "CREDITS_MAX": 100,
+        "CREDITS_FROM_MINUTES": True,
         "CREDITS_LIMITS": {"test_work": 10},
         "CREDITS_REQUIRED": ["test_work"],
         "CREDITS_READERS": ["teacher"],

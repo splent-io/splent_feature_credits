@@ -1,5 +1,8 @@
 """What one thing is worth, said by whoever may edit it."""
 
+from decimal import ROUND_HALF_UP, Decimal
+
+from flask import current_app
 from flask_babel import gettext as _
 from splent_framework.db import db
 from splent_framework.periods import current_period
@@ -50,6 +53,22 @@ def claim(key: str, id: int, user, text, once: str | None = None) -> None:
         credit.once = " ".join((once or "").split())[:64] or None
         keep_limits(credit.period_id)
         db.session.commit()
+
+
+def take_minutes(made, values: dict, user) -> None:
+    """What something is worth when it starts from measured time, if it counts
+    in hours. Its author may still change it."""
+    minutes = values.get("minutes")
+    target = target_of(made)
+    if not (minutes and target.offers(OFFER)):
+        return
+    if not current_app.config["CREDITS_FROM_MINUTES"]:
+        return
+    amount = (Decimal(minutes) / 60).quantize(Decimal("0.01"), ROUND_HALF_UP)
+    most = Decimal(str(current_app.config["CREDITS_MAX"]))
+    credit = Credit(period_id=current_period(), amount=min(amount, most))
+    db.session.add(credit.point_at(made))
+    keep_limits(credit.period_id)
 
 
 def missing_amount(item) -> str | None:

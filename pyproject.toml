@@ -57,7 +57,7 @@ docker     = []
 [tool.splent.contract.requires]
 features = ["auth"]
 features_optional = ["profile", "workgroups"]
-env_vars = ["CREDITS_GIVERS", "CREDITS_LIMITS", "CREDITS_MAX", "CREDITS_READERS", "CREDITS_REQUIRED", "CREDITS_UNIT", "CREDITS_UNIT_ONE"]
+env_vars = ["CREDITS_FROM_MINUTES", "CREDITS_GIVERS", "CREDITS_LIMITS", "CREDITS_MAX", "CREDITS_READERS", "CREDITS_REQUIRED", "CREDITS_UNIT", "CREDITS_UNIT_ONE"]
 signals  = []
 
 [tool.splent.contract.extensible]
@@ -71,6 +71,7 @@ routes    = true
 CREDITS_UNIT = ""
 CREDITS_UNIT_ONE = ""
 CREDITS_MAX = 100.0
+CREDITS_FROM_MINUTES = false
 CREDITS_LIMITS = {}
 CREDITS_REQUIRED = []
 CREDITS_READERS = []
@@ -80,6 +81,7 @@ CREDITS_GIVERS = []
 CREDITS_UNIT = { type = "text", bind = "derivation", help = "What they are, in plural, as es:horas|en:hours. Empty says credits." }
 CREDITS_UNIT_ONE = { type = "text", bind = "derivation", help = "What a single one is, as es:hora|en:hour." }
 CREDITS_MAX = { type = "float", min = 0, bind = "derivation", help = "Most credits one thing may be worth." }
+CREDITS_FROM_MINUTES = { type = "bool", bind = "derivation", uvl = true, help = "A credit is an hour, so what starts from measured time is worth what it took." }
 CREDITS_LIMITS = { type = "map", items = "float", bind = "derivation", help = "Most credits somebody earns of each kind, for the periods to start with, as { submission_version = 40 }. The ones given are grants." }
 CREDITS_REQUIRED = { type = "list", pattern = "[a-z][a-z0-9_]*", bind = "derivation", help = "The kinds of thing that cannot be sent without saying what they are worth." }
 CREDITS_READERS = { type = "list", pattern = "[a-z][a-z0-9_]*", bind = "derivation", help = "The roles that see everybody's, over whatever they have them. The administrators do." }

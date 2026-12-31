@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 10:59+0000\n"
+"POT-Creation-Date: 2026-12-31 11:30+0000\n"
 "PO-Revision-Date: 2026-12-30 21:15+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -19,49 +19,49 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/splent_io/splent_feature_credits/__init__.py:43
+#: src/splent_io/splent_feature_credits/__init__.py:49
 msgid "Somebody gives me extra credits"
 msgstr "Me dan créditos extra"
 
-#: src/splent_io/splent_feature_credits/__init__.py:45
+#: src/splent_io/splent_feature_credits/__init__.py:51
 #, python-format
 msgid "You have %(amount)s more. %(reason)s"
 msgstr "Tienes %(amount)s más. %(reason)s"
 
-#: src/splent_io/splent_feature_credits/__init__.py:53
-#: src/splent_io/splent_feature_credits/__init__.py:54
+#: src/splent_io/splent_feature_credits/__init__.py:59
+#: src/splent_io/splent_feature_credits/__init__.py:60
 #: src/splent_io/splent_feature_credits/kept.py:44
 #: src/splent_io/splent_feature_credits/templates/credits/_person.html:2
 #: src/splent_io/splent_feature_credits/templates/credits/_place.html:1
 msgid "Credits"
 msgstr "Créditos"
 
-#: src/splent_io/splent_feature_credits/__init__.py:56
+#: src/splent_io/splent_feature_credits/__init__.py:62
 msgid "Credits of each person"
 msgstr "Créditos por persona"
 
-#: src/splent_io/splent_feature_credits/__init__.py:58
+#: src/splent_io/splent_feature_credits/__init__.py:64
 msgid "Giving extra credits"
 msgstr "Dar créditos extra"
 
-#: src/splent_io/splent_feature_credits/__init__.py:64
+#: src/splent_io/splent_feature_credits/__init__.py:70
 #: src/splent_io/splent_feature_credits/templates/credits/limits.html:3
 #: src/splent_io/splent_feature_credits/templates/credits/limits.html:6
 msgid "Limits of credits"
 msgstr "Límites de créditos"
 
-#: src/splent_io/splent_feature_credits/__init__.py:72
+#: src/splent_io/splent_feature_credits/__init__.py:78
 #: src/splent_io/splent_feature_credits/templates/credits/sheet.html:3
 msgid "My credits"
 msgstr "Mis créditos"
 
-#: src/splent_io/splent_feature_credits/__init__.py:79
+#: src/splent_io/splent_feature_credits/__init__.py:85
 #: src/splent_io/splent_feature_credits/templates/credits/everybody.html:3
 #: src/splent_io/splent_feature_credits/templates/credits/everybody.html:7
 msgid "Everybody's credits"
 msgstr "Créditos de todos"
 
-#: src/splent_io/splent_feature_credits/__init__.py:86
+#: src/splent_io/splent_feature_credits/__init__.py:92
 #: src/splent_io/splent_feature_credits/templates/credits/grants.html:3
 #: src/splent_io/splent_feature_credits/templates/credits/grants.html:7
 #: src/splent_io/splent_feature_credits/totals.py:58
@@ -87,11 +87,11 @@ msgstr "Escribe cuánto, como 2,5."
 msgid "It goes from 0 to %(most)s."
 msgstr "Va de 0 a %(most)s."
 
-#: src/splent_io/splent_feature_credits/claims.py:45
+#: src/splent_io/splent_feature_credits/claims.py:47
 msgid "It can no longer be changed."
 msgstr "Ya no se puede cambiar."
 
-#: src/splent_io/splent_feature_credits/claims.py:61
+#: src/splent_io/splent_feature_credits/claims.py:79
 msgid "Say how much it is worth."
 msgstr "Indica cuánto vale."
 
@@ -122,7 +122,7 @@ msgstr "Hasta el %(day)s"
 msgid "%(amount)s, %(period)s"
 msgstr "%(amount)s, %(period)s"
 
-#: src/splent_io/splent_feature_credits/limits.py:54
+#: src/splent_io/splent_feature_credits/limits.py:56
 msgid "There is no period to change them in."
 msgstr "No hay ningún periodo en el que cambiarlos."
 

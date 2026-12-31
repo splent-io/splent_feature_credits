@@ -275,3 +275,24 @@ def test_each_period_has_its_limits(test_client, ids, product):
     assert (limit(1), limit(2)) == (10, Decimal("7.5"))
     test_client.post(page, data={"test_work": ""})
     assert (limit(1), limit(2)) == (10, None)
+
+
+def test_measured_time_is_what_it_is_worth(test_client, ids, monkeypatch):
+    from splent_io.splent_feature_credits.claims import credit_of, take_minutes
+
+    app = test_client.application
+    with app.test_request_context():
+        for minutes, amount in ((95, "1.58"), (99999, "100.00"), (0, None)):
+            task = CrTask(title="x", owner_id=ids["ana"])
+            db.session.add(task)
+            db.session.flush()
+            take_minutes(task, {"minutes": minutes}, None)
+            db.session.commit()
+            credit = credit_of(task)
+            assert (str(credit.amount) if credit else None) == amount
+        monkeypatch.setitem(app.config, "CREDITS_FROM_MINUTES", False)
+        task = CrTask(title="x", owner_id=ids["ana"])
+        db.session.add(task)
+        db.session.flush()
+        take_minutes(task, {"minutes": 60}, None)
+        assert credit_of(task) is None
