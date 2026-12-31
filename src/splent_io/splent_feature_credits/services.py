@@ -8,6 +8,7 @@ from splent_framework.services.BaseService import BaseService
 
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_credits import claims, totals
+from splent_io.splent_feature_credits.access import can_give, can_read_all
 from splent_io.splent_feature_credits.amounts import CreditRefused, read_amount
 from splent_io.splent_feature_credits.limits import keep_limits
 from splent_io.splent_feature_credits.models import CreditGrant, CreditGrantPerson
@@ -52,6 +53,20 @@ class CreditsService(BaseService):
         ]
 
     # -- what is given ------------------------------------------------------------
+
+    @staticmethod
+    def people_read_by(user):
+        """The query of the accounts whose credits they see."""
+        return _people.active() if can_read_all(user) else _people.only(user.id)
+
+    @staticmethod
+    def grants_read_by(user, period_id: int | None):
+        """The query of what was given: all for the administrators, their own
+        for whoever else gives, and none for the rest."""
+        if not can_give(user):
+            return None
+        everything = user.has_role(*ADMIN_ROLES)
+        return _grants.in_period(period_id, None if everything else user.id)
 
     @staticmethod
     def grants(period_id: int | None, user=None) -> list[CreditGrant]:

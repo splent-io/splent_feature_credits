@@ -26,7 +26,7 @@ from splent_framework.services.service_locator import register_service
 from splent_framework.starts import register_start_taker
 from splent_framework.targets import register_fact, register_missing
 
-from splent_io.splent_feature_credits import kept
+from splent_io.splent_feature_credits import kept, records
 from splent_io.splent_feature_credits.access import can_give, can_limit, can_read_all
 from splent_io.splent_feature_credits.amounts import shown
 from splent_io.splent_feature_credits.claims import (
@@ -41,6 +41,7 @@ credits_bp = create_blueprint(__name__)
 
 def init_feature(app):
     register_service(app, "CreditsService", CreditsService)
+    records.register(app)
     register_missing(missing_amount)
     register_fact(credit_fact)
     register_start_taker(take_minutes)

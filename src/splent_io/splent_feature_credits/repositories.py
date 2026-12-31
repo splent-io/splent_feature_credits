@@ -62,6 +62,9 @@ class AccountRepository(BaseRepository):
         """The query of those in use, by address."""
         return User.query.filter(User.active.is_(True)).order_by(User.email)
 
+    def only(self, user_id: int):
+        return User.query.filter_by(id=user_id)
+
     def some(self, ids) -> list[User]:
         return User.query.filter(User.id.in_(ids)).all()
 
