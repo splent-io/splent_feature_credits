@@ -6,7 +6,11 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
     <h1 class="h2 mb-0 text-break">{{ heading }}</h1>
-    {{ period_picker() }}
+    <div class="d-flex flex-wrap gap-2">
+        {{ period_picker() }}
+        {% set page = person_url(user) if not mine %}
+        {% if page %}<a class="btn btn-outline-secondary" href="{{ page }}">{{ _('Their page') }}</a>{% endif %}
+    </div>
 </div>
 {{ flashes() }}
 <p class="display-6 mb-5">{{ credits_shown(total) }}</p>

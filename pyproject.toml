@@ -48,7 +48,7 @@ routes     = ["/credits", "/credits/<int:user_id>", "/credits/all", "/credits/gi
 blueprints = ["credits_bp"]
 models     = ["Credit", "CreditGrant", "CreditGrantPerson"]
 commands   = []
-hooks      = ["target.page"]
+hooks      = ["person.page", "place.page", "target.page"]
 services   = ["CreditsService"]
 signals    = []
 translations = ["es"]
@@ -56,6 +56,7 @@ docker     = []
 
 [tool.splent.contract.requires]
 features = ["auth"]
+features_optional = ["profile", "workgroups"]
 env_vars = ["CREDITS_GIVERS", "CREDITS_LIMITS", "CREDITS_MAX", "CREDITS_READERS", "CREDITS_REQUIRED", "CREDITS_UNIT", "CREDITS_UNIT_ONE"]
 signals  = []
 
@@ -63,7 +64,7 @@ signals  = []
 services  = ["CreditsService"]
 templates = ["credits/everybody.html", "credits/grants.html", "credits/sheet.html"]
 models    = ["Credit", "CreditGrant", "CreditGrantPerson"]
-hooks     = ["target.page"]
+hooks     = ["person.page", "place.page", "target.page"]
 routes    = true
 
 [tool.splent.config]

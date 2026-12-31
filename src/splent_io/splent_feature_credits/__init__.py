@@ -15,10 +15,16 @@ from splent_framework.blueprints.base_blueprint import create_blueprint
 from splent_framework.decorators.decorators import register_access_policy
 from splent_framework.nav.menu_registry import register_menu_item
 from splent_framework.notices import register_notice
-from splent_framework.periods import register_deadline
+from splent_framework.people import register_merits
+from splent_framework.periods import (
+    register_deadline,
+    register_period_content,
+    register_period_figure,
+)
 from splent_framework.services.service_locator import register_service
 from splent_framework.targets import register_fact, register_missing
 
+from splent_io.splent_feature_credits import kept
 from splent_io.splent_feature_credits.access import can_give, can_read_all
 from splent_io.splent_feature_credits.amounts import shown
 from splent_io.splent_feature_credits.claims import credit_fact, missing_amount
@@ -41,6 +47,12 @@ def init_feature(app):
         ),
         url=lambda data: url_for("credits.mine"),
         order=40,
+    )
+    register_merits("credits.total", kept.merits)
+    register_period_content("credits", _l("Credits"), kept.entries, order=10)
+    register_period_figure("credits", _l("Credits"), kept.in_all, order=40)
+    register_period_figure(
+        "credits_each", _l("Credits of each person"), kept.per_person, order=41
     )
     register_deadline("credits.give", _l("Giving extra credits"), order=60)
     register_access_policy("credits.everybody", lambda user, *_: can_read_all(user))

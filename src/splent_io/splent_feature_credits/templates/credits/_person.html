@@ -1,0 +1,10 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="h5 mb-0">{{ _('Credits') }}</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('credits.person', user_id=user.id, period=request.args.period) }}">{{ _('See them all') }}</a>
+</div>
+<ul class="list-group mb-5">
+    {% for s in sources %}
+    <li class="list-group-item d-flex justify-content-between gap-3 py-3"><span>{{ s.label }}</span><span>{{ credits_shown(s.total) }}</span></li>
+    {% endfor %}
+    <li class="list-group-item d-flex justify-content-between gap-3 py-3 fw-semibold"><span>{{ _('Total') }}</span><span>{{ credits_shown(total) }}</span></li>
+</ul>

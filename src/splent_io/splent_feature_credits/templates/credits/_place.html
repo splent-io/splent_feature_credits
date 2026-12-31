@@ -1,0 +1,6 @@
+<h2 class="h5 mb-3">{{ _('Credits') }}</h2>
+<ul class="list-group mb-5">
+    {% for name, user, total in rows %}
+    <li class="list-group-item d-flex justify-content-between gap-3 py-3"><a class="text-reset text-break" href="{{ url_for('credits.person', user_id=user.id, period=request.args.period) }}">{{ name }}</a><span class="text-nowrap">{{ credits_shown(total) }}</span></li>
+    {% endfor %}
+</ul>

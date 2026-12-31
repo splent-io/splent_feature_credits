@@ -1,8 +1,4 @@
-import csv
-import io
-
 from flask import (
-    Response,
     abort,
     flash,
     redirect,
@@ -17,10 +13,11 @@ from splent_framework.people import person_names
 from splent_framework.periods import current_period, is_open, period_shown
 from splent_framework.roles import ADMIN_ROLES
 from splent_framework.services.service_locator import service_proxy
+from splent_framework.sheets import send_sheet
 from splent_framework.targets import resolve_target, resolve_targets
 from splent_io.splent_feature_auth.models import User
 
-from splent_io.splent_feature_credits import credits_bp
+from splent_io.splent_feature_credits import credits_bp, kept
 from splent_io.splent_feature_credits.access import can_give, can_read_all
 from splent_io.splent_feature_credits.amounts import CreditRefused, number, shown, unit
 from splent_io.splent_feature_credits.forms import ActionForm
@@ -80,38 +77,10 @@ def everybody():
     rows = credits.everybody(period_shown())
     names = person_names(user for user, _s, _t in rows)
     if request.args.get("format") == "csv":
-        return _csv(rows, names)
+        return send_sheet("credits.csv", kept.header(), kept.rows_of(rows, names))
     return render_template(
         "credits/everybody.html", rows=rows, names=names, sources=sources(), unit=unit()
     )
-
-
-def _csv(rows, names) -> Response:
-    out = io.StringIO()
-    writer = csv.writer(out, delimiter=";")
-    writer.writerow(
-        [_("Name"), _("Address"), *(label for _key, label in sources()), _("Total")]
-    )
-    for user, theirs, total in rows:
-        writer.writerow(
-            [
-                _plain(names[user.id]),
-                _plain(user.email),
-                *(theirs[key].total for key, _label in sources()),
-                total,
-            ]
-        )
-    # With a mark, or a spreadsheet reads the accents wrong.
-    return Response(
-        "\ufeff" + out.getvalue(),
-        mimetype="text/csv",
-        headers={"Content-Disposition": "attachment; filename=credits.csv"},
-    )
-
-
-def _plain(text: str) -> str:
-    """A spreadsheet would run a cell that starts like a formula."""
-    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t") else text
 
 
 @credits_bp.route("/credits/of/<key>/<int:item_id>", methods=["POST"])
