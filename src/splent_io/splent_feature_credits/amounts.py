@@ -27,13 +27,14 @@ def shown(amount) -> str:
     return f"{number(amount)} {one if one and amount == 1 else unit()}"
 
 
-def read_amount(text) -> Decimal:
+def read_amount(text, most: Decimal | None = None) -> Decimal:
     """What was written, with a comma or a point, to the hundredth."""
     try:
         amount = Decimal(str(text or "").strip().replace(",", "."))
     except InvalidOperation:
         raise CreditRefused(_("Write how much, as 2.5.")) from None
-    most = Decimal(str(current_app.config["CREDITS_MAX"]))
+    if most is None:
+        most = Decimal(str(current_app.config["CREDITS_MAX"]))
     if not amount.is_finite():
         raise CreditRefused(_("Write how much, as 2.5."))
     if not 0 <= amount <= most:

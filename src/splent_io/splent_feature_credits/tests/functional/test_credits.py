@@ -25,7 +25,7 @@ from splent_io.splent_feature_credits.hooks import person_credits, place_credits
 from splent_io.splent_feature_credits.models import Credit, CreditGrant
 from splent_io.splent_feature_credits.services import CreditsService
 from splent_io.splent_feature_credits.tests.things import CrTask
-from splent_io.splent_feature_credits.totals import total_of
+from splent_io.splent_feature_credits.totals import limits_of, total_of
 
 
 def _as(client, name):
@@ -233,3 +233,45 @@ def test_the_export_has_the_total_and_where_it_is_from(test_client, ids):
     [found] = _export(test_client, "ana@us.es")["credits"]
     assert float(found["total"]) == 5.5 and found["from"]
     assert _export(test_client, "bea@us.es")["credits"] == []
+
+
+def test_each_period_has_its_limits(test_client, ids, product):
+    app, now = test_client.application, {"id": 1}
+
+    class Keeper:
+        current_id = staticmethod(lambda: now["id"])
+        closes_at = staticmethod(lambda key: None)
+        names = staticmethod(lambda: [(2, "Two"), (1, "One")])
+
+    product.setitem(app.extensions, "splent_periods", Keeper())
+    page = "/admin/credits"
+    _as(test_client, "ana")
+    assert test_client.get(page).status_code == 403
+    _as(test_client, "root")
+    assert 'value="10"' in test_client.get(page).text
+    for wrong in ("many", "-1"):
+        assert test_client.post(page, data={"test_work": wrong}).status_code == 400
+
+    def limit(period):
+        with app.app_context():
+            return limits_of(period).get("test_work")
+
+    # The first thing given makes them of the period, whatever comes after.
+    given = {"reason": "Help", "amount": "2", "people": "ana@us.es"}
+    test_client.post("/credits/given", data=given)
+    product.setitem(app.config, "CREDITS_LIMITS", {"test_work": 5})
+    assert (limit(1), limit(2)) == (10, 5)
+    # And an administrator changes the ones of the current one.
+    now["id"] = 2
+    with app.app_context():
+        ana = db.session.get(User, ids["ana"])
+        task = CrTask(owner_id=ana.id, title="Two", done=False)
+        db.session.add(task)
+        db.session.commit()
+        CreditsService().claim("test_work", task.id, ana, "3")
+    product.setitem(app.config, "CREDITS_LIMITS", {"test_work": 1})
+    assert limit(2) == 5
+    test_client.post(page, data={"test_work": "7,5", "grants": "3"})
+    assert (limit(1), limit(2)) == (10, Decimal("7.5"))
+    test_client.post(page, data={"test_work": ""})
+    assert (limit(1), limit(2)) == (10, None)

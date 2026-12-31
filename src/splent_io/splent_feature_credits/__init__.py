@@ -26,7 +26,7 @@ from splent_framework.services.service_locator import register_service
 from splent_framework.targets import register_fact, register_missing
 
 from splent_io.splent_feature_credits import kept
-from splent_io.splent_feature_credits.access import can_give, can_read_all
+from splent_io.splent_feature_credits.access import can_give, can_limit, can_read_all
 from splent_io.splent_feature_credits.amounts import shown
 from splent_io.splent_feature_credits.claims import credit_fact, missing_amount
 from splent_io.splent_feature_credits.services import CreditsService
@@ -58,6 +58,15 @@ def init_feature(app):
     register_deadline("credits.give", _l("Giving extra credits"), order=60)
     register_access_policy("credits.everybody", lambda user, *_: can_read_all(user))
     register_access_policy("credits.grants", lambda user, *_: can_give(user))
+    register_access_policy("credits.limits", lambda user, *_: can_limit(user))
+    register_menu_item(
+        "credits_limits",
+        _l("Limits of credits"),
+        endpoint="credits.limits",
+        icon="bar-chart",
+        section="admin",
+        order=31,
+    )
     register_menu_item(
         "credits_mine",
         _l("My credits"),

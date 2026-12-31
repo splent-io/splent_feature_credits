@@ -18,11 +18,17 @@ from splent_framework.targets import resolve_target, resolve_targets
 from splent_io.splent_feature_auth.models import User
 
 from splent_io.splent_feature_credits import credits_bp, kept
-from splent_io.splent_feature_credits.access import can_give, can_read_all
+from splent_io.splent_feature_credits.access import can_give, can_limit, can_read_all
 from splent_io.splent_feature_credits.amounts import CreditRefused, number, shown, unit
 from splent_io.splent_feature_credits.forms import ActionForm
+from splent_io.splent_feature_credits.limits import save_limits
 from splent_io.splent_feature_credits.models import CreditGrant
-from splent_io.splent_feature_credits.totals import GRANTS, sources, total_of
+from splent_io.splent_feature_credits.totals import (
+    GRANTS,
+    limits_of,
+    sources,
+    total_of,
+)
 
 credits = service_proxy("CreditsService")
 
@@ -98,6 +104,37 @@ def claim(key, item_id):
     except CreditRefused as refused:
         flash(str(refused), "danger")
     return redirect(target.url or url_for("credits.mine"))
+
+
+@credits_bp.route("/admin/credits", methods=["GET", "POST"])
+@login_required
+def limits():
+    if not can_limit(current_user):
+        abort(403)
+    now = limits_of(current_period())
+    values = {
+        key: "" if now.get(key) is None else number(now[key]) for key, _l in sources()
+    }
+    status = 200
+    if request.method == "POST":
+        if not ActionForm().validate_on_submit():
+            abort(400)
+        values = {key: request.form.get(key, "") for key in values}
+        try:
+            save_limits(values)
+            flash(_("Saved."), "success")
+            return redirect(url_for("credits.limits"))
+        except CreditRefused as refused:
+            flash(str(refused), "danger")
+            status = 400
+    page = render_template(
+        "credits/limits.html",
+        sources=sources(),
+        values=values,
+        unit=unit(),
+        form=ActionForm(),
+    )
+    return page, status
 
 
 @credits_bp.route("/credits/given", methods=["GET", "POST"])

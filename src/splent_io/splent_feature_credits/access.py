@@ -2,6 +2,7 @@
 does whoever has one of the roles of the product, over whatever it is."""
 
 from flask import current_app
+from splent_framework.periods import current_period
 from splent_framework.roles import ADMIN_ROLES, roles_anywhere
 
 
@@ -26,3 +27,12 @@ def can_read_all(user) -> bool:
 
 def can_give(user) -> bool:
     return _has(user, "CREDITS_GIVERS")
+
+
+def can_limit(user) -> bool:
+    """Where there are periods: without them, the product says the limits."""
+    return (
+        user.is_authenticated
+        and user.has_role(*ADMIN_ROLES)
+        and current_period() is not None
+    )

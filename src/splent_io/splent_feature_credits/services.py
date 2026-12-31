@@ -8,6 +8,7 @@ from splent_framework.roles import ADMIN_ROLES
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_credits import claims, totals
 from splent_io.splent_feature_credits.amounts import CreditRefused, read_amount
+from splent_io.splent_feature_credits.limits import keep_limits
 from splent_io.splent_feature_credits.models import CreditGrant, CreditGrantPerson
 
 REASON_LENGTH = 255
@@ -67,6 +68,7 @@ class CreditsService:
             people=[CreditGrantPerson(user_id=person.id) for person in people],
         )
         db.session.add(grant)
+        keep_limits(grant.period_id)
         db.session.flush()
         self._record("given", grant)
         notify(

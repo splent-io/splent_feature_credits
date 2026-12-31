@@ -7,9 +7,8 @@ from splent_framework.targets import changing, target_of
 
 from splent_io.splent_feature_credits.access import setting_list
 from splent_io.splent_feature_credits.amounts import CreditRefused, read_amount, shown
-from splent_io.splent_feature_credits.models import Credit
-
-OFFER = "credits"
+from splent_io.splent_feature_credits.limits import keep_limits
+from splent_io.splent_feature_credits.models import OFFER, Credit
 
 
 def credit_of(item) -> Credit | None:
@@ -49,6 +48,7 @@ def claim(key: str, id: int, user, text, once: str | None = None) -> None:
             db.session.add(credit)
         credit.amount = amount
         credit.once = " ".join((once or "").split())[:64] or None
+        keep_limits(credit.period_id)
         db.session.commit()
 
 

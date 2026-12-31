@@ -19,11 +19,12 @@ from flask_babel import gettext as _
 from splent_framework.db import db
 from splent_framework.targets import get_target_kinds
 
-from splent_io.splent_feature_credits.claims import OFFER
 from splent_io.splent_feature_credits.models import (
+    OFFER,
     Credit,
     CreditGrant,
     CreditGrantPerson,
+    CreditLimit,
 )
 
 GRANTS = "grants"
@@ -45,7 +46,7 @@ class Source:
 
     @property
     def total(self) -> Decimal:
-        """What counts, up to the limit of the product."""
+        """What counts, up to the limit."""
         if self.limit is None:
             return self.earned
         return min(self.earned, self.limit)
@@ -61,15 +62,22 @@ def _kinds() -> list:
     return [k for k in get_target_kinds(OFFER) if (k.offers[OFFER] or {}).get("earned")]
 
 
-def _limit(key: str) -> Decimal | None:
+def product_limits() -> dict[str, Decimal]:
     limits = current_app.config.get("CREDITS_LIMITS") or {}
-    return Decimal(str(limits[key])) if key in limits else None
+    return {key: Decimal(str(amount)) for key, amount in limits.items()}
+
+
+def limits_of(period_id: int | None) -> dict[str, Decimal | None]:
+    """Those of the period, and of the product for what it does not say."""
+    theirs = CreditLimit.query.filter_by(period_id=period_id)
+    return product_limits() | {row.kind: row.amount for row in theirs}
 
 
 def totals(period_id: int | None, user_id: int | None = None) -> dict:
     """``{user id: {source: Source}}`` of a period, of everybody or of one."""
+    limits, kinds = limits_of(period_id), sources()
     people = defaultdict(
-        lambda: {key: Source(key, label, _limit(key)) for key, label in sources()}
+        lambda: {key: Source(key, label, limits.get(key)) for key, label in kinds}
     )
     for kind in _kinds():
         terms = kind.offers[OFFER]

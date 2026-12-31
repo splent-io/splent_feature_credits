@@ -1,0 +1,19 @@
+{% extends shell('app') %}
+
+{% block title %}{{ _('Limits of credits') }}{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-2">{{ _('Limits of credits') }}</h1>
+<p class="text-muted mb-4">{{ _('The most that counts of each kind, for each person. Without a number, everything counts.') }}</p>
+{{ flashes() }}
+<form method="post" style="max-width: 40rem">
+    {{ form.csrf_token }}
+    {% for key, label in sources %}
+    <div class="row align-items-center mb-3">
+        <label class="col-sm-6 col-form-label" for="limit-{{ key }}">{{ label }}</label>
+        <div class="col-sm-6"><div class="input-group"><input class="form-control" id="limit-{{ key }}" name="{{ key }}" inputmode="decimal" value="{{ values[key] }}"><span class="input-group-text">{{ unit }}</span></div></div>
+    </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">{{ _('Save') }}</button>
+</form>
+{% endblock %}

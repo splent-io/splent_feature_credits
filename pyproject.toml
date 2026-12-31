@@ -44,9 +44,9 @@ description = "What things are worth to whom, in hours or points, with limits an
 archetype = "full"
 
 [tool.splent.contract.provides]
-routes     = ["/credits", "/credits/<int:user_id>", "/credits/all", "/credits/given", "/credits/given/<int:id>/delete", "/credits/of/<key>/<int:item_id>"]
+routes     = ["/admin/credits", "/credits", "/credits/<int:user_id>", "/credits/all", "/credits/given", "/credits/given/<int:id>/delete", "/credits/of/<key>/<int:item_id>"]
 blueprints = ["credits_bp"]
-models     = ["Credit", "CreditGrant", "CreditGrantPerson"]
+models     = ["Credit", "CreditGrant", "CreditGrantPerson", "CreditLimit"]
 commands   = []
 hooks      = ["person.page", "place.page", "target.page"]
 services   = ["CreditsService"]
@@ -62,8 +62,8 @@ signals  = []
 
 [tool.splent.contract.extensible]
 services  = ["CreditsService"]
-templates = ["credits/everybody.html", "credits/grants.html", "credits/sheet.html"]
-models    = ["Credit", "CreditGrant", "CreditGrantPerson"]
+templates = ["credits/everybody.html", "credits/grants.html", "credits/limits.html", "credits/sheet.html"]
+models    = ["Credit", "CreditGrant", "CreditGrantPerson", "CreditLimit"]
 hooks     = ["person.page", "place.page", "target.page"]
 routes    = true
 
@@ -80,7 +80,7 @@ CREDITS_GIVERS = []
 CREDITS_UNIT = { type = "text", bind = "derivation", help = "What they are, in plural, as es:horas|en:hours. Empty says credits." }
 CREDITS_UNIT_ONE = { type = "text", bind = "derivation", help = "What a single one is, as es:hora|en:hour." }
 CREDITS_MAX = { type = "float", min = 0, bind = "derivation", help = "Most credits one thing may be worth." }
-CREDITS_LIMITS = { type = "map", items = "float", bind = "derivation", help = "Most credits somebody earns of each kind, as { submission_version = 40 }. The ones given are grants." }
+CREDITS_LIMITS = { type = "map", items = "float", bind = "derivation", help = "Most credits somebody earns of each kind, for the periods to start with, as { submission_version = 40 }. The ones given are grants." }
 CREDITS_REQUIRED = { type = "list", pattern = "[a-z][a-z0-9_]*", bind = "derivation", help = "The kinds of thing that cannot be sent without saying what they are worth." }
 CREDITS_READERS = { type = "list", pattern = "[a-z][a-z0-9_]*", bind = "derivation", help = "The roles that see everybody's, over whatever they have them. The administrators do." }
 CREDITS_GIVERS = { type = "list", pattern = "[a-z][a-z0-9_]*", bind = "derivation", help = "The roles that give extra credits. The administrators do." }

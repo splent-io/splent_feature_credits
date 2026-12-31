@@ -2,13 +2,15 @@ from splent_framework.dates import utcnow
 from splent_framework.db import db
 from splent_framework.targets import TargetMixin
 
+OFFER = "credits"
+
 
 class Credit(TargetMixin, db.Model):
     """What one thing is worth."""
 
     __tablename__ = "credit"
     __table_args__ = (db.UniqueConstraint("target_type", "target_id"),)
-    target_offer = "credits"
+    target_offer = OFFER
 
     id = db.Column(db.Integer, primary_key=True)
     amount = db.Column(db.Numeric(7, 2), nullable=False)
@@ -24,6 +26,19 @@ class Credit(TargetMixin, db.Model):
 
     def fingerprint(self):
         return f"{self.amount:.2f}"
+
+
+class CreditLimit(db.Model):
+    """The most that counts of one kind in a period (limits.py)."""
+
+    __tablename__ = "credit_limit"
+    __table_args__ = (db.UniqueConstraint("period_id", "kind"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    period_id = db.Column(db.Integer, nullable=False)
+    kind = db.Column(db.String(64), nullable=False)
+    #: None: everything counts.
+    amount = db.Column(db.Numeric(7, 2))
 
 
 class CreditGrant(db.Model):
